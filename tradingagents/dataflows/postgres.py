@@ -70,6 +70,13 @@ class _ConnectionPoolShim:
     ``.connection()`` matches ``psycopg_pool.ConnectionPool.connection()``
     so v1 callers transparently upgrade when a real pool is substituted
     under load.
+
+    v1→v2 behavioural note: this shim re-resolves the DSN on every
+    ``.connection()`` call (each invokes ``get_connection`` → ``resolve_dsn``).
+    ``psycopg_pool.ConnectionPool`` pins the DSN at construction.  For
+    env-var-sourced DSNs that don't change mid-process the two are
+    functionally identical; the difference only matters if a caller
+    mutates ``config["postgres_dsn"]`` between calls, which we don't do.
     """
 
     def __init__(self, config: Optional[dict] = None) -> None:
